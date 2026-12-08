@@ -55,12 +55,12 @@ The API returns `409 Conflict` for stale versions. Redis detail keys are `produc
 
 ## Place an order
 
-`POST /api/orders` accepts an `items` array. Send the JWT bearer token and optionally an `Idempotency-Key` header; a repeated key for the same authenticated user returns the previously created order.
+`POST /api/orders` accepts an `items` array. Send the JWT bearer token and a UUID `Idempotency-Key` for every order attempt. The header is required; requests without it or with a non-UUID value return `400 Bad Request`. Keys are scoped to the authenticated user and retained for 24 hours. Repeating a key with the same request returns the saved response and status without creating another order or decrementing stock; reusing it with a different request returns `409 Conflict`.
 
 ```http
 POST /api/orders
 Authorization: Bearer <accessToken>
-Idempotency-Key: checkout-2025-0001
+Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000
 Content-Type: application/json
 
 {"items":[{"productId":1,"quantity":2},{"productId":4,"quantity":1}]}
